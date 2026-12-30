@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>今日の記録</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="今日の記録">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<style>:root{--ink:#12303c;--sub:#4a6570;--red:#c93a20;--water:#2b7f9b;--pale:#e6f0f3;--line:#d3dfe3}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:#d6e5ea;color:var(--ink);font:15px/1.65 'Hiragino Sans','Noto Sans JP',sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
+#app{height:100%;max-width:480px;margin:0 auto;background:#fff;display:flex;flex-direction:column}
+.boot{padding:40px 20px}
+h1,h2,p{margin:0}
+h1{font-size:30px;font-weight:900;line-height:1.25}
+h2{font-size:18px;font-weight:700;line-height:1.4}
+small,.sub{font-size:14px;color:var(--sub);line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;cursor:pointer;font-weight:700;border-radius:12px;min-height:44px;touch-action:manipulation}
+:focus-visible{outline:3px solid #f08a72;outline-offset:2px}
+input,select,textarea{font-size:16px;background:#fff;border:1.5px solid #8ba4ae;border-radius:10px;min-height:46px;padding:0 12px;width:100%}
+textarea{padding:10px 12px;line-height:1.5}
+::placeholder{color:#667f89;opacity:1}
+main{flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.pad{padding:calc(28px + env(safe-area-inset-top,0px)) 20px 28px;display:flex;flex-direction:column;gap:20px}
+.stack{display:flex;flex-direction:column;gap:6px}
+
+.scene{position:relative;color:var(--scene-ink);background:var(--sky);padding-top:env(safe-area-inset-top,0px)}
+.scene svg{display:block;width:100%;height:auto}
+.scene .words{position:absolute;left:20px;top:calc(12px + env(safe-area-inset-top,0px))}
+.scene h1{font-size:26px;line-height:1.2}
+.day{display:flex;align-items:center;margin-left:-14px;font-weight:500}
+.day button{width:44px;background:none;padding:0;display:grid;place-items:center}
+.day button:disabled{opacity:.3;cursor:default}
+.saved{font-size:13px;font-weight:500;line-height:1.5}
+
+.rows{padding:14px 20px 20px;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:10px}
+.row>.name{flex:0 0 62px;min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:500;line-height:1.3}
+.opts{flex:1;display:flex;flex-wrap:wrap;gap:6px}
+.opts input,.opts select{flex:1 0 100%}
+.chip{flex:1 0 auto;padding:0 8px;border-radius:10px;font-size:15px;background:var(--pale)}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff}
+
+.dock{flex:none;background:var(--pale);padding:12px 20px;display:flex;flex-direction:column;gap:10px}
+.dock p{font-size:14px;line-height:1.5;max-height:73px;overflow-y:auto;white-space:pre-line;overflow-wrap:anywhere}
+.main{background:var(--red);color:#fff;font-size:17px;min-height:50px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
+.main:disabled{background:#8fa3ab;cursor:default}
+.soft{background:var(--pale);padding:0 16px}
+.link{background:none;color:#1f6d87;padding:0 8px;margin:0 -8px}
+.warn{flex:none;background:#fbe3dd;color:#6d1c0d;padding:10px 20px;font-size:14px;line-height:1.5}
+
+nav{flex:none;display:flex;border-top:1px solid var(--line);background:#fff;padding:4px 12px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;min-height:54px;background:none;color:var(--sub);font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav button[aria-pressed=true]{color:var(--red)}
+nav svg,.main svg,.day svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+
+.form{background:var(--pale);margin:0 -20px;padding:16px 20px;display:flex;flex-direction:column;gap:10px}
+.form .chip{background:#fff}.form .chip[aria-pressed=true]{background:var(--ink)}
+.form label,.stack label{font-size:14px;font-weight:500}
+.item{padding:12px 0 10px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}
+.item strong{font-size:17px;font-weight:700;line-height:1.5}
+.ends{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+
+.month{display:flex;align-items:center;justify-content:space-between}
+.month button{width:44px;background:var(--pale);padding:0}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.cal span{font-size:13px;color:var(--sub)}
+.cal button{padding:0;min-height:44px;border-radius:8px;font-size:15px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);color:var(--sub);font-weight:500}
+.cal button[class]{box-shadow:none;font-weight:700}
+.cal button:disabled{opacity:.45;cursor:default}
+.cal .m1{background:#e3eff3;color:var(--ink)}.cal .m2{background:#c6dfe7;color:var(--ink)}.cal .m3{background:#97c5d4;color:var(--ink)}.cal .m4{background:#2b7a95;color:#fff}.cal .m5{background:#12303c;color:#fff}.cal .m0{background:var(--pale);color:var(--ink)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.facts b{display:block;font-size:26px;font-weight:900;line-height:1.2}
+.bar{display:flex;flex-direction:column;gap:4px}
+.bar div{display:flex;justify-content:space-between;gap:8px;line-height:1.4}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--pale);overflow:hidden}
+.bar i::before{content:"";display:block;height:100%;width:var(--w);background:var(--water);border-radius:6px}
+.bar.low i::before{background:var(--red)}.bar.all i::before{background:#7b959f}
+
+.sheet{position:fixed;inset:0;background:rgba(18,48,60,.55);display:grid;align-items:end;justify-items:center;z-index:5}
+.sheet>div{background:#fff;width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
+
+.tip{flex:none;background:#fff3d6;color:#4a3300;padding:10px 20px;font-size:14px;line-height:1.5;font-weight:500;text-align:left;border-radius:0;min-height:0}
+.pick{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;font-weight:700;cursor:pointer;position:relative}
+.stack label.pick{font-size:15px;font-weight:700}
+.pick input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.pick:focus-within{outline:3px solid #f08a72;outline-offset:2px}
+.soft:disabled{cursor:default}
+</style></head><body><div id="app"><p class="boot">今日の記録を開いています</p></div>
+<script>!function(e,n){"object"==typeof exports&&"undefined"!=typeof module?n(exports):"function"==typeof define&&define.amd?define(["exports"],n):n(e.htmPreact={})}(this,function(e){var n,_,t,o,r,u,l,i={},c=[],f=/acit|ex(?:s|g|n|p|$)|rph|grid|ows|mnc|ntw|ine[ch]|zoo|^ord|itera/i;function s(e,n){for(var _ in n)e[_]=n[_];return e}function a(e){var n=e.parentNode;n&&n.removeChild(e)}function p(e,_,t){var o,r,u,l={};for(u in _)"key"==u?o=_[u]:"ref"==u?r=_[u]:l[u]=_[u];if(arguments.length>2&&(l.children=arguments.length>3?n.call(arguments,2):t),"function"==typeof e&&null!=e.defaultProps)for(u in e.defaultProps)void 0===l[u]&&(l[u]=e.defaultProps[u]);return h(e,l,o,r,null)}function h(e,n,o,r,u){var l={type:e,props:n,key:o,ref:r,__k:null,__:null,__b:0,__e:null,__d:void 0,__c:null,__h:null,constructor:void 0,__v:null==u?++t:u};return null!=_.vnode&&_.vnode(l),l}function d(e){return e.children}function v(e,n){this.props=e,this.context=n}function y(e,n){if(null==n)return e.__?y(e.__,e.__.__k.indexOf(e)+1):null;for(var _;n<e.__k.length;n++)if(null!=(_=e.__k[n])&&null!=_.__e)return _.__e;return"function"==typeof e.type?y(e):null}function m(e){var n,_;if(null!=(e=e.__)&&null!=e.__c){for(e.__e=e.__c.base=null,n=0;n<e.__k.length;n++)if(null!=(_=e.__k[n])&&null!=_.__e){e.__e=e.__c.base=_.__e;break}return m(e)}}function g(e){(!e.__d&&(e.__d=!0)&&o.push(e)&&!k.__r++||u!==_.debounceRendering)&&((u=_.debounceRendering)||r)(k)}function k(){for(var e;k.__r=o.length;)e=o.sort(function(e,n){return e.__v.__b-n.__v.__b}),o=[],e.some(function(e){var n,_,t,o,r,u;e.__d&&(r=(o=(n=e).__v).__e,(u=n.__P)&&(_=[],(t=s({},o)).__v=o.__v+1,D(u,o,t,n.__n,void 0!==u.ownerSVGElement,null!=o.__h?[r]:null,_,null==r?y(o):r,o.__h),w(_,o),o.__e!=r&&m(o)))})}function b(e,n,_,t,o,r,u,l,f,s){var a,p,v,m,g,k,b,H=t&&t.__k||c,E=H.length;for(_.__k=[],a=0;a<n.length;a++)if(null!=(m=_.__k[a]=null==(m=n[a])||"boolean"==typeof m?null:"string"==typeof m||"number"==typeof m||"bigint"==typeof m?h(null,m,null,null,m):Array.isArray(m)?h(d,{children:m},null,null,null):m.__b>0?h(m.type,m.props,m.key,null,m.__v):m)){if(m.__=_,m.__b=_.__b+1,null===(v=H[a])||v&&m.key==v.key&&m.type===v.type)H[a]=void 0;else for(p=0;p<E;p++){if((v=H[p])&&m.key==v.key&&m.type===v.type){H[p]=void 0;break}v=null}D(e,m,v=v||i,o,r,u,l,f,s),g=m.__e,(p=m.ref)&&v.ref!=p&&(b||(b=[]),v.ref&&b.push(v.ref,null,m),b.push(p,m.__c||g,m)),null!=g?(null==k&&(k=g),"function"==typeof m.type&&null!=m.__k&&m.__k===v.__k?m.__d=f=C(m,f,e):f=x(e,m,v,H,g,f),s||"option"!==_.type?"function"==typeof _.type&&(_.__d=f):e.value=""):f&&v.__e==f&&f.parentNode!=e&&(f=y(v))}for(_.__e=k,a=E;a--;)null!=H[a]&&("function"==typeof _.type&&null!=H[a].__e&&H[a].__e==_.__d&&(_.__d=y(t,a+1)),A(H[a],H[a]));if(b)for(a=0;a<b.length;a++)U(b[a],b[++a],b[++a])}function C(e,n,_){var t,o;for(t=0;t<e.__k.length;t++)(o=e.__k[t])&&(o.__=e,n="function"==typeof o.type?C(o,n,_):x(_,o,o,e.__k,o.__e,n));return n}function x(e,n,_,t,o,r){var u,l,i;if(void 0!==n.__d)u=n.__d,n.__d=void 0;else if(null==_||o!=r||null==o.parentNode)e:if(null==r||r.parentNode!==e)e.appendChild(o),u=null;else{for(l=r,i=0;(l=l.nextSibling)&&i<t.length;i+=2)if(l==o)break e;e.insertBefore(o,r),u=r}return void 0!==u?u:o.nextSibling}function H(e,n,_){"-"===n[0]?e.setProperty(n,_):e[n]=null==_?"":"number"!=typeof _||f.test(n)?_:_+"px"}function E(e,n,_,t,o){var r;e:if("style"===n)if("string"==typeof _)e.style.cssText=_;else{if("string"==typeof t&&(e.style.cssText=t=""),t)for(n in t)_&&n in _||H(e.style,n,"");if(_)for(n in _)t&&_[n]===t[n]||H(e.style,n,_[n])}else if("o"===n[0]&&"n"===n[1])r=n!==(n=n.replace(/Capture$/,"")),n=n.toLowerCase()in e?n.toLowerCase().slice(2):n.slice(2),e.l||(e.l={}),e.l[n+r]=_,_?t||e.addEventListener(n,r?S:P,r):e.removeEventListener(n,r?S:P,r);else if("dangerouslySetInnerHTML"!==n){if(o)n=n.replace(/xlink[H:h]/,"h").replace(/sName$/,"s");else if("href"!==n&&"list"!==n&&"form"!==n&&"tabIndex"!==n&&"download"!==n&&n in e)try{e[n]=null==_?"":_;break e}catch(e){}"function"==typeof _||(null!=_&&(!1!==_||"a"===n[0]&&"r"===n[1])?e.setAttribute(n,_):e.removeAttribute(n))}}function P(e){this.l[e.type+!1](_.event?_.event(e):e)}function S(e){this.l[e.type+!0](_.event?_.event(e):e)}function D(e,n,t,o,r,u,l,i,c){var f,a,p,h,y,m,g,k,C,x,H,E=n.type;if(void 0!==n.constructor)return null;null!=t.__h&&(c=t.__h,i=n.__e=t.__e,n.__h=null,u=[i]),(f=_.__b)&&f(n);try{e:if("function"==typeof E){if(k=n.props,C=(f=E.contextType)&&o[f.__c],x=f?C?C.props.value:f.__:o,t.__c?g=(a=n.__c=t.__c).__=a.__E:("prototype"in E&&E.prototype.render?n.__c=a=new E(k,x):(n.__c=a=new v(k,x),a.constructor=E,a.render=M),C&&C.sub(a),a.props=k,a.state||(a.state={}),a.context=x,a.__n=o,p=a.__d=!0,a.__h=[]),null==a.__s&&(a.__s=a.state),null!=E.getDerivedStateFromProps&&(a.__s==a.state&&(a.__s=s({},a.__s)),s(a.__s,E.getDerivedStateFromProps(k,a.__s))),h=a.props,y=a.state,p)null==E.getDerivedStateFromProps&&null!=a.componentWillMount&&a.componentWillMount(),null!=a.componentDidMount&&a.__h.push(a.componentDidMount);else{if(null==E.getDerivedStateFromProps&&k!==h&&null!=a.componentWillReceiveProps&&a.componentWillReceiveProps(k,x),!a.__e&&null!=a.shouldComponentUpdate&&!1===a.shouldComponentUpdate(k,a.__s,x)||n.__v===t.__v){a.props=k,a.state=a.__s,n.__v!==t.__v&&(a.__d=!1),a.__v=n,n.__e=t.__e,n.__k=t.__k,n.__k.forEach(function(e){e&&(e.__=n)}),a.__h.length&&l.push(a);break e}null!=a.componentWillUpdate&&a.componentWillUpdate(k,a.__s,x),null!=a.componentDidUpdate&&a.__h.push(function(){a.componentDidUpdate(h,y,m)})}a.context=x,a.props=k,a.state=a.__s,(f=_.__r)&&f(n),a.__d=!1,a.__v=n,a.__P=e,f=a.render(a.props,a.state,a.context),a.state=a.__s,null!=a.getChildContext&&(o=s(s({},o),a.getChildContext())),p||null==a.getSnapshotBeforeUpdate||(m=a.getSnapshotBeforeUpdate(h,y)),H=null!=f&&f.type===d&&null==f.key?f.props.children:f,b(e,Array.isArray(H)?H:[H],n,t,o,r,u,l,i,c),a.base=n.__e,n.__h=null,a.__h.length&&l.push(a),g&&(a.__E=a.__=null),a.__e=!1}else null==u&&n.__v===t.__v?(n.__k=t.__k,n.__e=t.__e):n.__e=T(t.__e,n,t,o,r,u,l,c);(f=_.diffed)&&f(n)}catch(e){n.__v=null,(c||null!=u)&&(n.__e=i,n.__h=!!c,u[u.indexOf(i)]=null),_.__e(e,n,t)}}function w(e,n){_.__c&&_.__c(n,e),e.some(function(n){try{e=n.__h,n.__h=[],e.some(function(e){e.call(n)})}catch(e){_.__e(e,n.__v)}})}function T(e,_,t,o,r,u,l,c){var f,s,p,h=t.props,d=_.props,v=_.type,m=0;if("svg"===v&&(r=!0),null!=u)for(;m<u.length;m++)if((f=u[m])&&(f===e||(v?f.localName==v:3==f.nodeType))){e=f,u[m]=null;break}if(null==e){if(null===v)return document.createTextNode(d);e=r?document.createElementNS("http://www.w3.org/2000/svg",v):document.createElement(v,d.is&&d),u=null,c=!1}if(null===v)h===d||c&&e.data===d||(e.data=d);else{if(u=u&&n.call(e.childNodes),s=(h=t.props||i).dangerouslySetInnerHTML,p=d.dangerouslySetInnerHTML,!c){if(null!=u)for(h={},m=0;m<e.attributes.length;m++)h[e.attributes[m].name]=e.attributes[m].value;(p||s)&&(p&&(s&&p.__html==s.__html||p.__html===e.innerHTML)||(e.innerHTML=p&&p.__html||""))}if(function(e,n,_,t,o){var r;for(r in _)"children"===r||"key"===r||r in n||E(e,r,null,_[r],t);for(r in n)o&&"function"!=typeof n[r]||"children"===r||"key"===r||"value"===r||"checked"===r||_[r]===n[r]||E(e,r,n[r],_[r],t)}(e,d,h,r,c),p)_.__k=[];else if(m=_.props.children,b(e,Array.isArray(m)?m:[m],_,t,o,r&&"foreignObject"!==v,u,l,u?u[0]:t.__k&&y(t,0),c),null!=u)for(m=u.length;m--;)null!=u[m]&&a(u[m]);c||("value"in d&&void 0!==(m=d.value)&&(m!==e.value||"progress"===v&&!m)&&E(e,"value",m,h.value,!1),"checked"in d&&void 0!==(m=d.checked)&&m!==e.checked&&E(e,"checked",m,h.checked,!1))}return e}function U(e,n,t){try{"function"==typeof e?e(n):e.current=n}catch(e){_.__e(e,t)}}function A(e,n,t){var o,r;if(_.unmount&&_.unmount(e),(o=e.ref)&&(o.current&&o.current!==e.__e||U(o,null,n)),null!=(o=e.__c)){if(o.componentWillUnmount)try{o.componentWillUnmount()}catch(e){_.__e(e,n)}o.base=o.__P=null}if(o=e.__k)for(r=0;r<o.length;r++)o[r]&&A(o[r],n,"function"!=typeof e.type);t||null==e.__e||a(e.__e),e.__e=e.__d=void 0}function M(e,n,_){return this.constructor(e,_)}n=c.slice,_={__e:function(e,n){for(var _,t,o;n=n.__;)if((_=n.__c)&&!_.__)try{if((t=_.constructor)&&null!=t.getDerivedStateFromError&&(_.setState(t.getDerivedStateFromError(e)),o=_.__d),null!=_.componentDidCatch&&(_.componentDidCatch(e),o=_.__d),o)return _.__E=_}catch(n){e=n}throw e}},t=0,v.prototype.setState=function(e,n){var _;_=null!=this.__s&&this.__s!==this.state?this.__s:this.__s=s({},this.state),"function"==typeof e&&(e=e(s({},_),this.props)),e&&s(_,e),null!=e&&this.__v&&(n&&this.__h.push(n),g(this))},v.prototype.forceUpdate=function(e){this.__v&&(this.__e=!0,e&&this.__h.push(e),g(this))},v.prototype.render=d,o=[],r="function"==typeof Promise?Promise.prototype.then.bind(Promise.resolve()):setTimeout,k.__r=0,l=0;var F,L,N,W=0,R=[],I=_.__b,O=_.__r,V=_.diffed,q=_.__c,B=_.unmount;function $(e,n){_.__h&&_.__h(L,e,W||n),W=0;var t=L.__H||(L.__H={__:[],__h:[]});return e>=t.__.length&&t.__.push({}),t.__[e]}function j(e){return W=1,G(ee,e)}function G(e,n,_){var t=$(F++,2);return t.t=e,t.__c||(t.__=[_?_(n):ee(void 0,n),function(e){var n=t.t(t.__[0],e);t.__[0]!==n&&(t.__=[n,t.__[1]],t.__c.setState({}))}],t.__c=L),t.__}function z(e,n){var t=$(F++,4);!_.__s&&Z(t.__H,n)&&(t.__=e,t.__H=n,L.__h.push(t))}function J(e,n){var _=$(F++,7);return Z(_.__H,n)&&(_.__=e(),_.__H=n,_.__h=e),_.__}function K(){R.forEach(function(e){if(e.__P)try{e.__H.__h.forEach(X),e.__H.__h.forEach(Y),e.__H.__h=[]}catch(n){e.__H.__h=[],_.__e(n,e.__v)}}),R=[]}_.__b=function(e){L=null,I&&I(e)},_.__r=function(e){O&&O(e),F=0;var n=(L=e.__c).__H;n&&(n.__h.forEach(X),n.__h.forEach(Y),n.__h=[])},_.diffed=function(e){V&&V(e);var n=e.__c;n&&n.__H&&n.__H.__h.length&&(1!==R.push(n)&&N===_.requestAnimationFrame||((N=_.requestAnimationFrame)||function(e){var n,_=function(){clearTimeout(t),Q&&cancelAnimationFrame(n),setTimeout(e)},t=setTimeout(_,100);Q&&(n=requestAnimationFrame(_))})(K)),L=void 0},_.__c=function(e,n){n.some(function(e){try{e.__h.forEach(X),e.__h=e.__h.filter(function(e){return!e.__||Y(e)})}catch(t){n.some(function(e){e.__h&&(e.__h=[])}),n=[],_.__e(t,e.__v)}}),q&&q(e,n)},_.unmount=function(e){B&&B(e);var n=e.__c;if(n&&n.__H)try{n.__H.__.forEach(X)}catch(e){_.__e(e,n.__v)}};var Q="function"==typeof requestAnimationFrame;function X(e){var n=L;"function"==typeof e.__c&&e.__c(),L=n}function Y(e){var n=L;e.__c=e.__(),L=n}function Z(e,n){return!e||e.length!==n.length||n.some(function(n,_){return n!==e[_]})}function ee(e,n){return"function"==typeof n?n(e):n}var ne=function(e,n,_,t){var o;n[0]=0;for(var r=1;r<n.length;r++){var u=n[r++],l=n[r]?(n[0]|=u?1:2,_[n[r++]]):n[++r];3===u?t[0]=l:4===u?t[1]=Object.assign(t[1]||{},l):5===u?(t[1]=t[1]||{})[n[++r]]=l:6===u?t[1][n[++r]]+=l+"":u?(o=e.apply(l,ne(e,l,_,["",null])),t.push(o),l[0]?n[0]|=2:(n[r-2]=0,n[r]=o)):t.push(l)}return t},_e=new Map,te=function(e){var n=_e.get(this);return n||(n=new Map,_e.set(this,n)),(n=ne(this,n.get(e)||(n.set(e,n=function(e){for(var n,_,t=1,o="",r="",u=[0],l=function(e){1===t&&(e||(o=o.replace(/^\s*\n\s*|\s*\n\s*$/g,"")))?u.push(0,e,o):3===t&&(e||o)?(u.push(3,e,o),t=2):2===t&&"..."===o&&e?u.push(4,e,0):2===t&&o&&!e?u.push(5,0,!0,o):t>=5&&((o||!e&&5===t)&&(u.push(t,0,o,_),t=6),e&&(u.push(t,e,0,_),t=6)),o=""},i=0;i<e.length;i++){i&&(1===t&&l(),l(i));for(var c=0;c<e[i].length;c++)n=e[i][c],1===t?"<"===n?(l(),u=[u],t=3):o+=n:4===t?"--"===o&&">"===n?(t=1,o=""):o=n+o[0]:r?n===r?r="":o+=n:'"'===n||"'"===n?r=n:">"===n?(l(),t=1):t&&("="===n?(t=5,_=o,o=""):"/"===n&&(t<5||">"===e[i][c+1])?(l(),3===t&&(u=u[0]),t=u,(u=u[0]).push(2,0,t),t=0):" "===n||"\t"===n||"\n"===n||"\r"===n?(l(),t=2):o+=n),3===t&&"!--"===o&&(t=4,u=u[0])}return l(),u}(e)),n),arguments,[])).length>1?n:n[0]}.bind(p);e.h=p,e.html=te,e.render=function(e,t,o){var r,u,l;_.__&&_.__(e,t),u=(r="function"==typeof o)?null:o&&o.__k||t.__k,l=[],D(t,e=(!r&&o||t).__k=p(d,null,[e]),u||i,i,void 0!==t.ownerSVGElement,!r&&o?[o]:u?null:t.firstChild?n.call(t.childNodes):null,l,!r&&o?o:u?u.__e:t.firstChild,r),w(l,e)},e.Component=v,e.createContext=function(e,n){var _={__c:n="__cC"+l++,__:e,Consumer:function(e,n){return e.children(n)},Provider:function(e){var _,t;return this.getChildContext||(_=[],(t={})[n]=this,this.getChildContext=function(){return t},this.shouldComponentUpdate=function(e){this.props.value!==e.value&&_.some(g)},this.sub=function(e){_.push(e);var n=e.componentWillUnmount;e.componentWillUnmount=function(){_.splice(_.indexOf(e),1),n&&n.call(e)}}),e.children}};return _.Provider.__=_.Consumer.contextType=_},e.useState=j,e.useReducer=G,e.useEffect=function(e,n){var t=$(F++,3);!_.__s&&Z(t.__H,n)&&(t.__=e,t.__H=n,L.__H.__h.push(t))},e.useLayoutEffect=z,e.useRef=function(e){return W=5,J(function(){return{current:e}},[])},e.useImperativeHandle=function(e,n,_){W=6,z(function(){"function"==typeof e?e(n()):e&&(e.current=n())},null==_?_:_.concat(e))},e.useMemo=J,e.useCallback=function(e,n){return W=8,J(function(){return e},n)},e.useContext=function(e){var n=L.context[e.__c],_=$(F++,9);return _.c=e,n?(null==_.__&&(_.__=!0,n.sub(L)),n.props.value):e.__},e.useDebugValue=function(e,n){_.useDebugValue&&_.useDebugValue(n?n(e):e)},e.useErrorBoundary=function(e){var n=$(F++,10),_=j();return n.__=e,L.componentDidCatch||(L.componentDidCatch=function(e){n.__&&n.__(e),_[1](e)}),[_[0],function(){_[1](void 0)}]}});
+
+;
+(() => {
+// 選択肢と、貼り付け用の文章、月の集計。画面には触らない。
+const ROWS = [
+  { k: 'mood', label: '気分', opts: ['1', '2', '3', '4', '5'] },
+  { k: 'body', label: '体調', opts: ['○', '△', '×'] },
+  { k: 'sym', label: '不調', multi: true, other: '例：目の疲れ', opts: ['頭痛', '肩こり', '背中', '息苦しい', '風邪気味', 'お腹'] },
+  { k: 'sleep', label: '睡眠', opts: ['よく寝た', 'ふつう', '浅い'] },
+  { k: 'drink', label: 'お酒', opts: ['なし', 'あり'] },
+  { k: 'place', label: '場所', multi: true, other: '例：客先', opts: ['出社', '在宅', '休み', '出張', '長い移動'] },
+  { k: 'carry', label: '持ち帰り仕事', opts: ['なし', '進めた', '手つかず'] },
+  { k: 'phone', label: 'スマホ', opts: ['控えめ', 'ふつう', '見すぎた'] },
+  { k: 'move', label: '運動', multi: true, other: '例：ストレッチ10分', opts: ['プール', '歩いた', '山', 'なし'] },
+  { k: 'own', label: '自分時間', multi: true, other: '例：音楽', opts: ['勉強', '読書', '趣味', '料理'] },
+  { k: 'good', label: 'よかったこと', multi: true, other: '例：褒められた', opts: ['外に出た', '集中できた', '人と過ごした', 'のんびり'] }
+];
+const KINDS = ['仕事', '体調', '人', 'お金', '暮らし', 'ほか'];
+const RESULTS = ['起きなかった', '一部だけ', '起きた'];
+const HOURS = Array.from({ length: 17 }, (_, i) => String(3 + i / 2));
+
+const Words = (() => {
+  const pad = (n) => String(n).padStart(2, '0');
+  const iso = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const parse = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const today = () => iso(new Date());
+  const shift = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
+  const short = (s) => { const d = parse(s); return (d.getMonth() + 1) + '/' + d.getDate(); };
+  const long = (s) => { const d = parse(s); return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + '日月火水木金土'[d.getDay()] + '曜日'; };
+  const shiftMonth = (m, n) => iso(new Date(+m.slice(0, 4), +m.slice(5) - 1 + n, 1)).slice(0, 7);
+
+  const got = (r, k) => [...(r[k] || []), (r['o_' + k] || '').trim()].filter(Boolean).join('・');
+  const filled = (r) => ROWS.filter((x) => got(r, x.k) || (x.k === 'sleep' && r.hours)).length;
+  const join = (a) => a.filter(Boolean).join('／');
+
+  function day(r) {
+    const g = (k) => got(r, k);
+    const body = g('body'), sym = g('sym');
+    const sleep = [r.hours && r.hours + '時間', g('sleep')].filter(Boolean).join('・');
+    return [
+      join([g('mood') && '気分' + g('mood'), body ? '体調' + body + (sym && '（' + sym + '）') : sym && '不調：' + sym, sleep && '睡眠：' + sleep, g('drink') && 'お酒：' + g('drink')]),
+      join([g('place'), g('carry') && '持ち帰り仕事：' + g('carry'), g('move') && '運動：' + g('move')]),
+      join([g('phone') && 'スマホ：' + g('phone'), g('own') && '自分時間：' + g('own')]),
+      g('good') && 'よかったこと：' + g('good'),
+      (r.done || '').trim()
+    ].filter(Boolean).join('\n');
+  }
+  const result = (w) => [w.r, (w.note || '').trim()].filter(Boolean).join('。');
+  const worry = (w) => '気がかり（' + short(w.d) + '・' + w.kind + '）：' + w.a + '\n起きそうなこと：' + ((w.b || '').trim() || '書いていない') + '\n実際：' + (result(w) || 'まだ');
+
+  const has = (k, ...t) => (r) => t.some((x) => (r[k] || []).includes(x));
+  const TESTS = [
+    ['外に出た日', has('good', '外に出た')], ['集中できた日', has('good', '集中できた')], ['人と過ごした日', has('good', '人と過ごした')], ['のんびりした日', has('good', 'のんびり')],
+    ['プールに行った日', has('move', 'プール')], ['歩いた日', has('move', '歩いた')], ['山に行った日', has('move', '山')], ['運動しなかった日', has('move', 'なし')],
+    ['自分時間があった日', (r) => !!got(r, 'own')],
+    ['出社した日', has('place', '出社')], ['在宅の日', has('place', '在宅')], ['長い移動があった日', has('place', '長い移動')],
+    ['7時間以上寝た日', (r) => +r.hours >= 7], ['睡眠が6時間未満の日', (r) => !!r.hours && +r.hours < 6],
+    ['スマホを見すぎた日', has('phone', '見すぎた')], ['持ち帰って手つかずの日', has('carry', '手つかず')], ['お酒を飲んだ日', has('drink', 'あり')], ['不調があった日', (r) => !!got(r, 'sym')]
+  ];
+  function month(days, m) {
+    const rec = days.filter((r) => r.id.startsWith(m) && day(r));
+    const withMood = rec.filter((r) => (r.mood || []).length);
+    const avg = (a, f) => a.reduce((s, r) => s + f(r), 0) / a.length;
+    const mood = (r) => +r.mood[0];
+    const slept = rec.filter((r) => r.hours);
+    const all = withMood.length ? avg(withMood, mood) : 0;
+    let bars = [];
+    if (withMood.length >= 5) {
+      // 2日以上あって、全部の日とは違うものだけ。平均から離れている順に8つまで
+      bars = TESTS.map(([t, f]) => ({ t, d: withMood.filter(f) })).filter((b) => b.d.length >= 2 && b.d.length < withMood.length)
+        .map((b) => ({ t: b.t, n: b.d.length, v: avg(b.d, mood) })).sort((a, b) => Math.abs(b.v - all) - Math.abs(a.v - all)).slice(0, 8);
+      bars.push({ t: '記録した日ぜんぶ', n: withMood.length, v: all, all: true });
+      bars.sort((a, b) => b.v - a.v);
+    }
+    return { count: rec.length, moods: withMood.length, sleep: slept.length ? avg(slept, (r) => +r.hours).toFixed(1) : '', pool: rec.filter(has('move', 'プール')).length, all, bars };
+  }
+  const monthText = (m, s, chg) => [
+    +m.slice(5) + '月のふりかえり',
+    '記録した日：' + s.count + '日' + (s.sleep && '／平均睡眠：' + s.sleep + '時間') + '／プール：' + s.pool + '回',
+    ...s.bars.map((b) => b.t + '（' + b.n + '日）：気分' + b.v.toFixed(1)),
+    chg.trim() && '来月ひとつだけ変えること：' + chg.trim()
+  ].filter(Boolean).join('\n');
+
+  return { iso, parse, today, shift, short, long, shiftMonth, got, filled, day, result, worry, month, monthText };
+})();
+// 記録はこの端末の中(localStorage)だけに置く。外部への通信は、ページの設定で禁じてある。
+const Keep = (() => {
+  const P = 'kiroku/', COLLS = ['days', 'worries', 'months'], subs = [];
+  let ls;
+  try { ls = window.localStorage; } catch (e) { ls = { getItem: () => null, removeItem() {}, setItem() { throw e; } }; }
+  const read = (k) => { try { const x = JSON.parse(ls.getItem(P + k)); return x && typeof x === 'object' ? x : null; } catch (e) { return null; } };
+  const ids = (c) => Object.keys(ls).filter((k) => k.startsWith(P + c + '/')).map((k) => k.slice(P.length + c.length + 1));
+  const all = (c) => { const o = {}; ids(c).forEach((id) => { const x = read(c + '/' + id); if (x) o[id] = x; }); return o; };
+  const put = (k, v) => {
+    try { ls.setItem(P + k, JSON.stringify(v)); } catch (e) { throw { code: e && /quota/i.test(e.name) ? 'quota_exceeded' : 'write_failed' }; }
+  };
+  const fire = (s) => { const d = all(s.c); s.f({ docs: Object.keys(d).map((id) => ({ id, data: () => d[id] })), metadata: { fromCache: false } }); };
+  const db = {
+    collection: (c) => ({ onSnapshot: (f) => { const s = { c, f }; subs.push(s); setTimeout(() => fire(s), 0); } }),
+    doc: (path) => ({ set: async (body) => put(path, body), delete: async () => ls.removeItem(P + path) })
+  };
+  addEventListener('storage', (e) => { if (!e.key || e.key.startsWith(P)) subs.forEach(fire); });
+  try { ls.setItem(P + 'test', '1'); ls.removeItem(P + 'test'); window.claude = { use: async () => db }; } catch (e) { window.claude = { use: async () => null }; }
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) { /* 使えないだけ */ }
+
+  // 控え。読み戻すときは形を確かめ、同じ日が両方にあれば新しいほうを残す
+  const DAY = /^\d{4}-\d{2}-\d{2}$/;
+  const LISTS = ROWS.map((r) => r.k), TEXTS = ['hours', 'done', ...LISTS.map((k) => 'o_' + k)];
+  const str = (x) => typeof x === 'string' && x.length < 5000;
+  const pick = (x, keys) => { const o = {}; keys.forEach((k) => { if (str(x[k])) o[k] = x[k]; }); return o; };
+  const CHECK = {
+    days: (id, x) => {
+      if (!DAY.test(id)) return null;
+      const o = pick(x, TEXTS);
+      ROWS.forEach((r) => { if (Array.isArray(x[r.k])) o[r.k] = r.opts.filter((t) => x[r.k].includes(t)); });
+      return { ...o, copied: x.copied === true };
+    },
+    worries: (id, x) => (/^w[0-9a-z]+$/.test(id) && DAY.test(x.d) && str(x.a) ? { d: x.d, made: +x.made || 0, closed: x.closed === true, r: '', note: '', b: '', kind: 'ほか', ...pick(x, ['kind', 'a', 'b', 'r', 'note']) } : null),
+    months: (id, x) => (/^\d{4}-\d{2}$/.test(id) ? pick(x, ['chg']) : null)
+  };
+  const dump = () => JSON.stringify({ app: 'kiroku', version: 1, made: new Date().toISOString(), days: all('days'), worries: all('worries'), months: all('months') }, null, 1);
+  function restore(text) {
+    let x; try { x = JSON.parse(text); } catch (e) { x = null; }
+    if (!x || x.app !== 'kiroku') return -1;
+    let n = 0;
+    COLLS.forEach((c) => Object.entries(x[c] && typeof x[c] === 'object' ? x[c] : {}).forEach(([id, v]) => {
+      const body = v && typeof v === 'object' ? CHECK[c](id, v) : null, mine = read(c + '/' + id), at = v && +v.at || 0;
+      if (!body || (mine && (+mine.at || 0) >= at)) return;
+      put(c + '/' + id, { ...body, at }); n++;
+    }));
+    return n;
+  }
+  const since = () => { const x = read('backup'); return x && DAY.test(x.d) ? x.d : ''; };
+  const count = () => COLLS.reduce((n, c) => n + ids(c).length, 0);
+  // 前の控え(なければ最初の記録)から30日たったら知らせる
+  const due = () => { const from = since() || ids('days').sort()[0]; return !!from && Words.shift(from, 30) <= Words.today(); };
+  async function backup() {
+    const name = 'kiroku-' + Words.today(), text = dump();
+    const files = [['.json', 'application/json'], ['.txt', 'text/plain']].map(([e, type]) => { try { return new File([text], name + e, { type }); } catch (x) { return null; } }).filter(Boolean);
+    const file = navigator.canShare && files.find((f) => navigator.canShare({ files: [f] }));
+    if (file) await navigator.share({ files: [file] });
+    else {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name + '.json';
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    }
+    put('backup', { d: Words.today() });
+  }
+  const form = { getItem: (k) => (k === 'form' ? ls.getItem(P + 'form') : null), setItem: (k, v) => { if (k === 'form') ls.setItem(P + 'form', v); } };
+  return { backup, restore, since, due, count, form };
+})();
+const INSTALLED = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const localStorage = Keep.form;
+// 保存まわり。保存済みの内容(server)に、まだ保存できていない変更(drafts)を重ねて見せる。
+const Store = (() => {
+  const COLLS = ['days', 'worries', 'months'];
+  const server = { days: {}, worries: {}, months: {} };
+  const ready = { days: false, worries: false, months: false };
+  const gone = new Set();
+  const timers = {}, busy = {};
+  let drafts = {}, db = null, status = 'loading', onChange = () => {};
+
+  try { drafts = JSON.parse(localStorage.getItem('drafts') || '{}') || {}; } catch (e) { drafts = {}; }
+  const keepDrafts = () => { try { localStorage.setItem('drafts', JSON.stringify(drafts)); } catch (e) { /* この端末に控えを置けないだけ */ } };
+  const split = (path) => path.split('/');
+  const say = (s) => { status = s; onChange(); };
+
+  function get(path) {
+    const [c, id] = split(path);
+    return { ...(server[c][id] || {}), ...(drafts[path] || {}) };
+  }
+  function list(c) {
+    const ids = new Set(Object.keys(server[c]));
+    Object.keys(drafts).forEach((p) => { if (split(p)[0] === c) ids.add(split(p)[1]); });
+    return [...ids].filter((id) => !gone.has(c + '/' + id)).map((id) => ({ id, ...get(c + '/' + id) }));
+  }
+  function patch(path, fields) {
+    drafts[path] = { ...(drafts[path] || {}), ...fields };
+    keepDrafts();
+    later(path, 0);
+    if (db && status !== 'stuck') status = 'saving';
+    onChange();
+  }
+  function later(path, ms) {
+    clearTimeout(timers[path]);
+    timers[path] = setTimeout(() => save(path), ms);
+  }
+  async function save(path) {
+    const [c, id] = split(path);
+    // 最初の読み込みが終わるまでは書かない(前の記録を消さないため)
+    if (!db || !ready[c] || !drafts[path] || busy[path] || gone.has(path)) return;
+    busy[path] = true;
+    const sent = { ...drafts[path] }, body = JSON.parse(JSON.stringify({ ...(server[c][id] || {}), ...sent, at: Date.now() }));
+    let ok = false;
+    try {
+      await db.doc(path).set(body);
+      ok = true;
+      server[c][id] = body;
+      const left = { ...drafts[path] };
+      Object.keys(sent).forEach((k) => { if (JSON.stringify(left[k]) === JSON.stringify(sent[k])) delete left[k]; });
+      if (Object.keys(left).length) drafts[path] = left; else delete drafts[path];
+      keepDrafts();
+    } catch (e) {
+      status = e && e.code === 'quota_exceeded' ? 'full' : 'stuck';
+    }
+    busy[path] = false;
+    if (drafts[path]) later(path, ok ? 300 : 8000);
+    if (ok) status = Object.keys(drafts).length ? 'saving' : 'saved';
+    onChange();
+  }
+  async function remove(path) {
+    gone.add(path);
+    clearTimeout(timers[path]);
+    delete drafts[path];
+    keepDrafts();
+    onChange();
+    try { await db.doc(path).delete(); } catch (e) { gone.delete(path); say('stuck'); }
+  }
+  const flush = () => Object.keys(drafts).forEach((p) => later(p, 0));
+
+  async function start(cb) {
+    onChange = cb;
+    const slow = setTimeout(() => { if (status === 'loading') say('slow'); }, 10000);
+    try { db = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch (e) { db = null; }
+    if (!db) { clearTimeout(slow); say('off'); return; }
+    COLLS.forEach((c) => db.collection(c).onSnapshot((snap) => {
+      const now = {};
+      snap.docs.forEach((d) => { now[d.id] = d.data(); });
+      server[c] = now;
+      if (!snap.metadata.fromCache && !ready[c]) {
+        ready[c] = true;
+        Object.keys(drafts).filter((p) => split(p)[0] === c).forEach((p) => later(p, 0));
+      }
+      if (COLLS.every((k) => ready[k]) && (status === 'loading' || status === 'slow')) {
+        clearTimeout(slow);
+        status = Object.keys(drafts).length ? 'saving' : 'saved';
+      }
+      onChange();
+    }, () => { clearTimeout(slow); say('off'); }));
+    addEventListener('online', flush);
+    document.addEventListener('visibilitychange', flush);
+  }
+  return { start, get, list, patch, remove, status: () => status, isReady: (c) => ready[c] };
+})();
+const { html, render, useState, useEffect, useRef } = htmPreact;
+const DRAFT = 'form';
+const readForm = () => { try { return JSON.parse(localStorage.getItem(DRAFT)) || {}; } catch (e) { return {}; } };
+
+function useCopy() {
+  const [copied, setCopied] = useState('');
+  const [byHand, setByHand] = useState('');
+  const timer = useRef();
+  async function copy(key, text, after) {
+    let ok = false;
+    try { await Promise.race([navigator.clipboard.writeText(text), new Promise((_, no) => setTimeout(no, 1200))]); ok = true; } catch (e) {
+      const a = document.createElement('textarea');
+      a.value = text; a.readOnly = true; a.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(a); a.select(); a.setSelectionRange(0, text.length);
+      try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+      a.remove();
+    }
+    if (!ok) { setByHand(text); return; }
+    setCopied(key);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setCopied(''), 2500);
+    if (after) after();
+  }
+  return { copied, copy, byHand, close: () => setByHand('') };
+}
+
+const Icon = ({ d, size = 24 }) => html`<svg aria-hidden="true" width=${size} height=${size} viewBox="0 0 24 24">${d.map((p) => html`<path d=${p} />`)}</svg>`;
+const COPY = ['M9 9 H20 V21 H9Z', 'M15 9 V3 H4 V15 H9'];
+const Chip = ({ on, pick, children }) => html`<button type="button" class="chip" aria-pressed=${on ? 'true' : 'false'} onClick=${pick}>${children}</button>`;
+
+const TRAIL = [[44, 150], [86, 156], [124, 150], [160, 146], [190, 134], [220, 124], [244, 106], [268, 90], [290, 68], [318, 40]];
+const DAY = { ink: '#12303c', sky: '#b9dfeb', sun: '#ffffff', sy: 40, far: '#93c1d0', mid: '#3f8199', shade: '#2a6479', snow: '#ffffff', near: '#174455', win: '#174455' };
+const DUSK = { ink: '#ffffff', sky: '#1d4a5c', sun: '#ffe3cf', sy: 52, far: '#c98672', mid: '#2c6276', shade: '#1b4354', snow: '#f7d3c4', near: '#0d2a36', win: '#ffd27a' };
+function Mountain({ c, step }) {
+  const [x, y] = TRAIL[step];
+  return html`<svg aria-hidden="true" viewBox="0 0 390 176">
+    <rect width="390" height="176" fill=${c.sky} /><circle cx="262" cy=${c.sy} r="15" fill=${c.sun} />
+    <path d="M0 134 L50 108 L92 126 L140 98 L190 124 L236 96 L390 92 L390 176 L0 176Z" fill=${c.far} />
+    <path d="M60 176 C130 158 190 134 232 108 C264 86 290 62 318 38 C338 58 352 74 390 92 L390 176Z" fill=${c.mid} />
+    <path d="M318 38 C338 58 352 74 390 92 L390 176 L322 176 C334 142 306 112 322 84 C326 70 316 56 318 38Z" fill=${c.shade} />
+    <path d="M318 38 C305 49 294 60 282 70 L294 68 L302 78 L313 68 L324 80 L334 66 L346 70 C336 58 330 50 318 38Z" fill=${c.snow} />
+    <path d="M0 158 C60 146 130 152 200 166 C270 178 330 172 390 160 L390 176 L0 176Z" fill=${c.near} />
+    <path d=${'M' + TRAIL.map((p) => p.join(' ')).join(' L')} fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="1 6" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M318 39 L318 14" stroke=${c.ink} stroke-width="2.5" /><path d="M319 14 L341 21 L319 28Z" fill="#e5482d" />
+    <rect x="18" y="138" width="24" height="17" fill="#f4efe6" /><path d="M13 140 L30 126 L47 140Z" fill="#e5482d" /><rect x="26" y="143" width="8" height="8" fill=${c.win} />
+    <circle cx=${x} cy=${y} r="8" fill="#fff" stroke="#e5482d" stroke-width="5" /></svg>`;
+}
+
+const STATUS = { loading: '読み込み中', slow: '', saving: '保存中', saved: '保存済み', stuck: '', full: '', off: '' };
+const WARN = {
+  slow: '前の記録をまだ読み込めていません。',
+  stuck: 'まだ保存できていません。この画面を閉じずに、少し待ってください。',
+  full: '端末の保存場所がいっぱいで、これ以上保存できません。',
+  off: 'この開き方では記録を保存できません。文章のコピーは使えます。'
+};
+
+function Record({ date, setDate, cp }) {
+  const path = 'days/' + date, r = Store.get(path), isToday = date === Words.today();
+  const [opened, setOpened] = useState({});
+  useEffect(() => setOpened({}), [date]);
+  const change = (f) => Store.patch(path, { ...f, copied: false });
+  const tap = (row, t) => () => {
+    const now = r[row.k] || [], on = now.includes(t);
+    let next = on ? now.filter((x) => x !== t) : row.multi ? [...now, t] : [t];
+    if (row.k === 'move' && !on) next = t === 'なし' ? ['なし'] : next.filter((x) => x !== 'なし');
+    change({ [row.k]: row.opts.filter((x) => next.includes(x)) });
+  };
+  const text = Words.day(r), done = !!r.copied && !!text;
+  const step = done ? 9 : Math.round(Words.filled(r) / ROWS.length * 8);
+  const c = done ? DUSK : DAY;
+  // コピーできたら山頂が見える位置まで戻す
+  const arrive = () => {
+    Store.patch(path, { copied: true });
+    document.querySelector('main').scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+  const paste = (isToday ? '' : Words.short(date) + 'の記録\n') + text;
+  return html`<main key=${date}>
+    <div class="scene" style=${`--sky:${c.sky};--scene-ink:${c.ink}`}><${Mountain} c=${c} step=${step} />
+      <div class="words"><div class="day">
+        <button type="button" aria-label="前の日" onClick=${() => setDate(Words.shift(date, -1))}><${Icon} size=${20} d=${['M15 5 L8 12 L15 19']} /></button>
+        <span>${Words.long(date)}</span>
+        <button type="button" aria-label="次の日" disabled=${isToday} onClick=${() => setDate(Words.shift(date, 1))}><${Icon} size=${20} d=${['M9 5 L16 12 L9 19']} /></button></div>
+        <h1>${done ? (isToday ? '今日はここまで' : 'コピー済み') : isToday ? '今日の記録' : 'この日の記録'}</h1>
+        <div class="saved" role="status">${STATUS[Store.status()]}</div></div></div>
+    <div class="rows">${ROWS.map((row) => {
+      const key = 'o_' + row.k, showNote = opened[row.k] || !!r[key];
+      return html`<div class="row" key=${row.k}><div class="name">${row.label}</div><div class="opts" role="group" aria-label=${row.label}>
+        ${row.k === 'sleep' && html`<select id="hours" aria-label="睡眠時間" value=${r.hours || ''} onChange=${(e) => change({ hours: e.target.value })}><option value="">時間を選ぶ</option>${HOURS.map((h) => html`<option value=${h}>${h}時間</option>`)}</select>`}
+        ${row.opts.map((t) => html`<${Chip} key=${t} on=${(r[row.k] || []).includes(t)} pick=${tap(row, t)}>${t}<//>`)}
+        ${row.other && html`<${Chip} key="other" on=${showNote} pick=${() => { if (showNote && r[key]) change({ [key]: '' }); setOpened({ ...opened, [row.k]: !showNote }); }}>ほか<//>`}
+        ${row.other && showNote && html`<input key="note" id=${key} aria-label=${row.label + 'を自由に書く'} placeholder=${row.other} value=${r[key] || ''} onInput=${(e) => { setOpened({ ...opened, [row.k]: true }); change({ [key]: e.target.value }); }} />`}
+      </div></div>`;
+    })}
+      <div class="row"><label class="name" for="done">ひとこと</label><div class="opts"><input id="done" placeholder="終えたことなど。空でもOK" value=${r.done || ''} onInput=${(e) => change({ done: e.target.value })} /></div></div>
+    </div></main>
+    <div class="dock"><p>${text || '選んだものだけが、ここに文章になります。'}</p>
+      <button type="button" class="main" disabled=${!text} onClick=${() => cp.copy('day', paste, arrive)}><span role="status">${cp.copied === 'day' ? 'コピーしました' : done ? 'もう一度コピー' : 'コピーする'}</span><${Icon} size=${20} d=${COPY} /></button></div>`;
+}
+
+function OpenWorry({ w, cp }) {
+  const path = 'worries/' + w.id, res = Words.result(w);
+  const [ask, setAsk] = useState(false);
+  return html`<div class="item">
+    <div><small>${Words.short(w.d)}・${w.kind}</small><br /><strong>${w.a}</strong>${w.b && html`<p>起きそうなこと：${w.b}</p>`}</div>
+    <div class="opts" role="group" aria-label="実際はどうだった？">${RESULTS.map((t) => html`<${Chip} key=${t} on=${w.r === t} pick=${() => Store.patch(path, { r: w.r === t ? '' : t })}>${t}<//>`)}</div>
+    <input id=${'n' + w.id} aria-label=${w.a + '、実際はどうだった？自由に書く'} placeholder="実際はどうだった？自由に書く" value=${w.note || ''} onInput=${(e) => Store.patch(path, { note: e.target.value })} />
+    <div class="ends"><button type="button" class="link" onClick=${() => cp.copy(w.id, Words.worry(w))}>${cp.copied === w.id ? 'コピーしました' : 'コピーする'}</button>
+      ${ask ? html`<span><button type="button" class="link" onClick=${() => Store.remove(path)}>消す</button> <button type="button" class="link" onClick=${() => setAsk(false)}>やめる</button></span>`
+        : html`<span><button type="button" class="link" style="margin-right:8px" aria-label=${w.a + 'を消す'} onClick=${() => setAsk(true)}>削除</button><button type="button" class="soft" disabled=${!res} style=${res ? '' : 'opacity:.55;cursor:default'} onClick=${() => Store.patch(path, { closed: true })}>結果を残す</button></span>`}</div></div>`;
+}
+
+function Worries({ cp }) {
+  const [f, setF] = useState(() => ({ kind: '仕事', a: '', b: '', ...readForm() }));
+  const [all, setAll] = useState(false);
+  const put = (x) => { const n = { ...f, ...x }; setF(n); try { localStorage.setItem(DRAFT, JSON.stringify(n)); } catch (e) { /* 控えなし */ } };
+  const list = Store.list('worries').filter((w) => w.a).sort((x, y) => y.made - x.made);
+  const open = list.filter((w) => !w.closed), closed = list.filter((w) => w.closed);
+  const add = () => {
+    if (!f.a.trim()) return;
+    const made = Date.now();
+    Store.patch('worries/w' + made + Math.random().toString(36).slice(2, 6), { d: Words.today(), made, kind: f.kind, a: f.a.trim(), b: f.b.trim(), r: '', note: '', closed: false });
+    put({ a: '', b: '' });
+  };
+  return html`<main><div class="pad">
+    <div><h1>気がかり</h1><p>${closed.length ? `思ったとおりになったのは、${closed.length}件中${closed.filter((w) => w.r === '起きた').length}件です。` : '起きそうなことを書いておき、あとで実際と比べます。'}</p></div>
+    <div class="form"><div class="opts" role="group" aria-label="種類">${KINDS.map((t) => html`<${Chip} key=${t} on=${f.kind === t} pick=${() => put({ kind: t })}>${t}<//>`)}</div>
+      <div class="stack"><label for="wa">いま気にかかっていること</label><input id="wa" placeholder="例：木曜の打ち合わせ" value=${f.a} onInput=${(e) => put({ a: e.target.value })} /></div>
+      <div class="stack"><label for="wb">何が起きそう？</label><input id="wb" placeholder="例：準備不足を指摘される" value=${f.b} onInput=${(e) => put({ b: e.target.value })} /></div>
+      <button type="button" class="main" disabled=${!f.a.trim()} onClick=${add}>書いて、いったん置く</button></div>
+    ${open.length > 0 && html`<section><h2>まだ途中</h2>${open.map((w) => html`<${OpenWorry} key=${w.id} w=${w} cp=${cp} />`)}</section>`}
+    ${closed.length > 0 && html`<section><h2>結果が出た</h2>${(all ? closed : closed.slice(0, 10)).map((w) => html`<div class="item" key=${w.id}>
+      <div><small>${Words.short(w.d)}・${w.kind}</small><p>${w.a}</p>${w.b && html`<p class="sub">起きそうなこと：${w.b}</p>`}<p><b>実際：${Words.result(w)}</b></p></div>
+      <div class="ends"><button type="button" class="link" onClick=${() => cp.copy(w.id, Words.worry(w))}>${cp.copied === w.id ? 'コピーしました' : 'コピーする'}</button><button type="button" class="link" onClick=${() => Store.patch('worries/' + w.id, { closed: false })}>書き直す</button></div></div>`)}
+      ${!all && closed.length > 10 && html`<button type="button" class="link" onClick=${() => setAll(true)}>前のものも見る（あと${closed.length - 10}件）</button>`}</section>`}
+  </div></main>`;
+}
+
+function Backup() {
+  const [msg, setMsg] = useState('');
+  const out = async () => {
+    try { await Keep.backup(); setMsg('書き出しました。保存した場所にファイルがあるか確かめてください。'); }
+    catch (e) { setMsg(e && e.name === 'AbortError' ? '書き出しをやめました。' : '書き出せませんでした。もう一度押してください。'); }
+  };
+  const back = async (e) => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    try {
+      const n = Keep.restore(await f.text());
+      if (n > 0) { sessionStorage.setItem('restored', n); location.reload(); return; }
+      setMsg(n < 0 ? 'このアプリの控えではないようです。' : '新しく戻すものはありませんでした。');
+    } catch (x) { setMsg('読み戻せませんでした。'); }
+  };
+  useEffect(() => { const n = sessionStorage.getItem('restored'); if (n) { sessionStorage.removeItem('restored'); setMsg(n + '件を戻しました。'); } }, []);
+  const last = Keep.since();
+  return html`<div class="stack" style="gap:10px"><h2>控え</h2>
+    <p>記録はこの端末の中だけにあります。アイコンを消すと記録も消えるので、月に一度ほど「ファイル」に書き出してください。${last ? '前回は' + Words.long(last) + 'です。' : 'まだ書き出していません。'}</p>
+    <button type="button" class="soft" disabled=${!Keep.count()} style=${Keep.count() ? '' : 'opacity:.55'} onClick=${out}>控えを書き出す</button>
+    <label class="soft pick">控えから戻す<input type="file" accept=".json,.txt,application/json,text/plain" onChange=${back} /></label>
+    <p role="status">${msg}</p></div>`;
+}
+
+function Look({ openDay, cp }) {
+  const now = Words.today(), [m, setM] = useState(now.slice(0, 7));
+  const days = Store.list('days'), s = Words.month(days, m), by = {};
+  days.forEach((d) => { by[d.id] = d; });
+  const first = Words.parse(m + '-01'), len = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+  const note = Store.get('months/' + m), before = (Store.get('months/' + Words.shiftMonth(m, -1)).chg || '').trim(), chg = note.chg || '';
+  return html`<main><div class="pad">
+    <div class="month"><button type="button" aria-label="前の月" onClick=${() => setM(Words.shiftMonth(m, -1))}>‹</button><h1>${m.slice(0, 4) !== now.slice(0, 4) ? m.slice(0, 4) + '年' : ''}${+m.slice(5)}月</h1><button type="button" aria-label="次の月" disabled=${m === now.slice(0, 7)} style=${m === now.slice(0, 7) ? 'opacity:.35' : ''} onClick=${() => setM(Words.shiftMonth(m, 1))}>›</button></div>
+    ${before && html`<div><small>この月にひとつだけ変えること</small><h2>${before}</h2></div>`}
+    <div class="stack"><small>気分。色が濃い日ほど良い日。押すとその日の記録が開きます</small><div class="cal">${'月火水木金土日'.split('').map((w) => html`<span>${w}</span>`)}${Array.from({ length: (first.getDay() + 6) % 7 }, () => html`<i></i>`)}
+      ${Array.from({ length: len }, (_, i) => {
+        const id = m + '-' + String(i + 1).padStart(2, '0'), r = by[id], mood = r && (r.mood || [])[0], any = r && Words.day(r);
+        return html`<button type="button" key=${id} class=${mood ? 'm' + mood : any ? 'm0' : undefined} disabled=${id > now} aria-label=${Words.long(id) + (mood ? '、気分' + mood : any ? '、記録あり' : '')} onClick=${() => openDay(id)}>${i + 1}</button>`;
+      })}</div></div>
+    <div class="facts"><div><b>${s.count}日</b><small>記録した日</small></div><div><b>${s.sleep ? s.sleep + 'h' : '–'}</b><small>平均睡眠</small></div><div><b>${s.pool}回</b><small>プール</small></div></div>
+    <div class="stack" style="gap:10px"><h2>こんな日の、気分の平均</h2>
+      ${s.bars.length ? html`${s.bars.map((b) => html`<div key=${b.t} class=${'bar' + (b.all ? ' all' : b.v < s.all ? ' low' : '')}><div><span>${b.t} <small>${b.n}日</small></span><b>${b.v.toFixed(1)}</b></div><i style=${`--w:${b.v / 5 * 100}%`}></i></div>`)}<small>一緒に起きやすいという目安で、原因とは限りません。</small>`
+        : html`<p>気分を選んだ日が5日たまると、どんな日に気分が良いかがここに出ます。いま${s.moods}日です。</p>`}</div>
+    <div class="stack"><label for="chg"><h2>来月ひとつだけ変えること</h2></label><input id="chg" key=${m} placeholder="例：寝る前はスマホを置く" value=${chg} onInput=${(e) => Store.patch('months/' + m, { chg: e.target.value })} /></div>
+    <button type="button" class="main" disabled=${!s.count} onClick=${() => cp.copy('month', Words.monthText(m, s, chg))}><span role="status">${cp.copied === 'month' ? 'コピーしました' : 'このまとめをコピー'}</span><${Icon} size=${20} d=${COPY} /></button>
+    <${Backup} />
+  </div></main>`;
+}
+
+const TABS = [['rec', '記録', ['M5 19 L6 15 L16 5 L19 8 L9 18Z']], ['worry', '気がかり', ['M4 5 H20 V16 H12 L8 20 V16 H4Z']], ['look', 'ふりかえり', ['M4 20 V13', 'M10 20 V8', 'M16 20 V11', 'M21 20 H3']]];
+function App() {
+  const [, draw] = useState(0);
+  const [tab, setTab] = useState('rec');
+  const [date, setDate] = useState(Words.today());
+  const cp = useCopy();
+  const seen = useRef(Words.today());
+  useEffect(() => {
+    Store.start(() => draw((n) => n + 1));
+    // 開いたまま日付が変わったら、次に見たときに新しい今日へ移る
+    const wake = () => {
+      const t = Words.today(), was = seen.current;
+      if (document.visibilityState === 'visible' && t !== was) { seen.current = t; setDate((d) => (d === was ? t : d)); }
+    };
+    document.addEventListener('visibilitychange', wake);
+    return () => document.removeEventListener('visibilitychange', wake);
+  }, []);
+  const warn = WARN[Store.status()];
+  return html`${warn && html`<div class="warn" role="alert">${warn}</div>`}
+    ${!INSTALLED && html`<div class="tip">共有メニューの「ホーム画面に追加」をして、アイコンから使ってください。ここで書いた記録は、アイコンのほうには移りません。</div>`}
+    ${INSTALLED && tab !== 'look' && Keep.due() && html`<button type="button" class="tip" onClick=${() => setTab('look')}>前の控えから30日たちました。「ふりかえり」の下で書き出せます。</button>`}
+    ${tab === 'rec' && html`<${Record} date=${date} setDate=${setDate} cp=${cp} />`}
+    ${tab === 'worry' && html`<${Worries} cp=${cp} />`}
+    ${tab === 'look' && html`<${Look} cp=${cp} openDay=${(d) => { setDate(d); setTab('rec'); }} />`}
+    <nav aria-label="画面の切り替え">${TABS.map(([k, t, d]) => html`<button type="button" key=${k} aria-pressed=${tab === k ? 'true' : 'false'} onClick=${() => { if (k === 'rec' && tab === 'rec') setDate(Words.today()); setTab(k); }}><${Icon} d=${d} />${t}</button>`)}</nav>
+    ${cp.byHand && html`<div class="sheet" role="dialog" aria-modal="true" aria-label="手でコピー"><div><h2>長押しして「コピー」を選んでください</h2><p>自動でコピーできませんでした。</p><textarea readonly rows="7" aria-label="コピーする文章" value=${cp.byHand} ref=${(e) => { if (e && !e.dataset.on) { e.dataset.on = 1; e.focus(); e.select(); } }}></textarea><button type="button" class="soft" onClick=${cp.close}>閉じる</button></div></div>`}`;
+}
+document.getElementById('app').textContent = '';
+render(html`<${App} />`, document.getElementById('app'));
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+})();</script></body></html>
